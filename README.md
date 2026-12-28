@@ -1,14 +1,17 @@
-# Gestion Casino
+# Gestion Casino 3D
 
-Jeu de gestion de type **tycoon** : vous dirigez un casino, les clients (PNJ) jouent de l'**argent virtuel**, sans aucun argent réel.
+Jeu de gestion de type **tycoon** en **3D isométrique** (Three.js) : vous dirigez un casino, les clients (PNJ) jouent de l'**argent virtuel**, sans aucun argent réel.
 
 ## Le concept
 
-- Placez et équipez vos machines : machines à sous, tables de poker, pinces à souvenirs, coins gratte-gratte
-- Fixez les prix, engagez du personnel (croupiers, agents de sécurité), gérez l'énergie et la maintenance
-- Les PNJ entrent, jouent, dépensent… et votre rentabilité dépend de votre gestion
-- Probabilités de gain **affichées et équitables**, cycle jour/nuit, objectifs, niveaux
+- Placez des machines sur une grille : machines à sous 🎰, pince à peluches 🧸, gratte-gratte 🎟️, bar 🍸, poker 🃏, roulette 🎡
+- Décorez : palmiers 🌴, lampes 💡, statues dorées 🗿, vigile 🕴️ (anti-vol)
+- Améliorez, tournez ou vendez vos machines ; cycle jour/nuit, satisfaction, objectifs, niveaux avec déblocages
+- **Probabilités de gain des PNJ affichées honnêtement** : slots RTP 80 %, gratte-gratte RTP 54 %, roulette RTP 94,7 %, pince 1 peluche / 10 parties, poker gain PNJ 30 %
 
 ## Technique
 
-Jeu autonome en HTML/CSS/JavaScript (canvas 2D), sans dépendance ni build : il suffit d'ouvrir `index.html` dans un navigateur.
+- **Three.js r128** (CDN) : rendu WebGL avec matériaux PBR, lumières et textures procédurales (moquette, panneaux, roulette)
+- **Renderer logiciel de secours** inclus si WebGL est indisponible (projection isométrique, tri des profondeurs, ombrage lambert)
+- Fichier unique `index.html` : ouvrez-le dans un navigateur avec une connexion Internet
+- Sauvegarde automatique en `localStorage`, sons WebAudio, tactile + souris (glisser, pincer, molette)
