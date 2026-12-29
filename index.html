@@ -79,11 +79,11 @@ const unit=u=>{const F=[];u.traverse(o=>faces(o,F));F.sort((x,y)=>x[0]-y[0]).for
 const key=u=>{const q=u.position.lengthSq()||!u.children.length?u.position:u.children[u.children.length-1].position;return q.x+q.z};
 return{soft:true,domElement:cv,shadowMap:{},setSize(x,y){w=x;h=y;cv.width=x*dpr;cv.height=y*dpr;cv.style.width=x+'px';cv.style.height=y+'px'},
 render(sc){sc.updateMatrixWorld();cam.updateMatrixWorld();const k=[tg.x,tg.z,cam.top,w,h,room.uuid].join();if(k!=k0){k0=k;bg.width=cv.width;bg.height=cv.height;c=bx;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#07030a';c.fillRect(0,0,w,h);c.lineWidth=.6;unit(room);c=main}c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);c.setTransform(dpr,0,0,dpr,0,0);c.lineWidth=.6;sc.children.filter(u=>u!=room&&!u.isLight).sort((x,y)=>key(x)-key(y)).forEach(unit)}}}
-let ren;try{ren=new X.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=X.PCFSoftShadowMap;ren.outputEncoding=X.sRGBEncoding;}catch(e){ren=soft()}
+let ren;try{ren=new X.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=X.PCFSoftShadowMap;ren.outputEncoding=X.sRGBEncoding;ren.toneMapping=X.ACESFilmicToneMapping;ren.toneMappingExposure=1.1;}catch(e){ren=soft()}
 document.body.prepend(ren.domElement);
 const scene=new X.Scene();scene.background=new X.Color(0x07030a);
 const cam=new X.OrthographicCamera(-1,1,1,-1,.1,200),tg=new X.Vector3();
-if(!ren.soft){const e=new X.Scene();e.background=new X.Color(0x1c1016);for(const[c,x,y,z]of[[0xffe2a8,0,8,0],[0xff3d8a,-8,2,0],[0x35c0ff,8,2,-3],[0xffffff,2,3,8]]){const m=new X.Mesh(new X.BoxGeometry(4,1,4),new X.MeshBasicMaterial({color:c}));m.position.set(x,y,z);e.add(m)}scene.environment=new X.PMREMGenerator(ren).fromScene(e,.04).texture}
+if(!ren.soft){const e=new X.Scene();e.background=new X.Color(0x2a1830);for(const[c,x,y,z,s]of[[0xffe2a8,0,8,0,6],[0xff3d8a,-8,2,0,4],[0x35c0ff,8,2,-3,4],[0xffffff,2,3,8,3],[0xffd700,0,4,-8,3],[0x9b6bff,-4,5,4,3]]){const m=new X.Mesh(new X.BoxGeometry(s,1,s),new X.MeshBasicMaterial({color:c}));m.position.set(x,y,z);e.add(m)}scene.environment=new X.PMREMGenerator(ren).fromScene(e,.02).texture}
 scene.add(new X.HemisphereLight(0xfff4e0,0x4a2060,.7));
 const sun=new X.DirectionalLight(0xfff8f0,1.0);sun.position.set(8,18,12);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18});sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
 const fill=new X.DirectionalLight(0x87ceeb,.3);fill.position.set(-10,8,-6);scene.add(fill);
@@ -297,11 +297,30 @@ function remove(o){scene.remove(o.g);S.o=S.o.filter(q=>q!=o);sel=null;drop()}
 function rotate(){if(tool){tool.r=(tool.r+1)%4;if(ghost)preview(ghost.o.i,ghost.o.j);return}const o=sel,n={...o,r:(o.r+1)%4},all=S.o;S.o=all.filter(q=>q!=o);const ok=valid(n);S.o=all;if(!ok)return msg('Pas la place de tourner.');o.r=n.r;scene.remove(o.g);o.g=mesh(o);drop();save()}
 function panel(){$('info').innerHTML='';$('info').hidden=!tool&&!sel;[...$('bar').children].forEach((b,i)=>b.classList.toggle('on',!!tool&&tool.k==i));
 if(tool){btn('⟳ Tourner',rotate);btn('Poser',()=>ghost?place():msg('Touche d’abord une case.'));btn(tool.moving?'Annuler':'Terminer',()=>{if(tool.moving){const o={...tool,r:tool.old};delete o.moving;o.g=mesh(o);S.o.push(o)}tool=null;clearGhost();panel()})}
-else if(sel){const o=sel,k=K[o.k],up=k.c*(o.lv+1);if(o.k==0||o.k==2)btn('🪙 Jouer',()=>play(o.k));btn(k.sv?k.n:`${k.n} : mise ${eur(bet(o))}, jackpot ${eur(bet(o)*1000)}`,()=>{});
+else if(sel){const o=sel,k=K[o.k],up=k.c*(o.lv+1);if([0,1,2,4].includes(o.k))btn('🪙 Jouer',()=>playMachine(o.k));if(k.sv)btn(k.n,()=>{});
 if(!k.sv&&o.lv<2)btn(`Améliorer (${eur(up)})`,()=>{if(S.m<up)return msg('Pas assez d’argent.');S.m-=up;o.lv++;scene.remove(o.g);o.g=mesh(o);save();panel()});
 btn('⟳ Tourner',rotate);btn('Déplacer',()=>{remove(o);tool={k:o.k,r:o.r,lv:o.lv,old:o.r,i:o.i,j:o.j,moving:1};preview(o.i,o.j);panel()});btn(`Vendre (+${eur(k.c/2)})`,()=>{S.m+=k.c/2;remove(o);save();panel()})}}
 
 const SY=['🍒','🍋','🔔','⭐','💎','7️⃣'];let busy=0,it;
+function playMachine(k){
+if(k==0||k==2)return play(k);
+const J=$('jeu'),d=J.firstChild;S.jt=S.jt||0;busy=0;J.hidden=false;clearInterval(it);
+const isClaw=k==1,cost=isClaw?2:3;
+d.className='p';d.innerHTML=`<b>${isClaw?'🧸 Pince géante':'🎡 Roue de la fortune'}</b><span></span><div id="mg" style="font-size:48px;padding:20px">${isClaw?'🧸':'🎡'}</div><b id="mres">Achète des jetons et joue !</b>`;
+const head=d.children[0],g=d.children[1],res=d.children[2];
+const up=()=>head.innerHTML=`💰 ${eur(S.m)}  🪙 ${S.jt} jetons`;
+const mkBtn=(t,f)=>{const e=document.createElement('button');e.textContent=t;e.onclick=()=>{audio();if(!busy)f();save()};d.append(e);return e};
+const end=n=>{busy=0;up();res.textContent=n?`Gagné : ${n} jetons !`:'Perdu, retente !';if(n)tone(988,.4,.1)};
+up();
+mkBtn(`Acheter 10 jetons (100 €)`,()=>{if(S.m<100){res.textContent='Pas assez d’argent.';return}S.m-=100;S.jt+=10;up()});
+mkBtn(`Encaisser (${eur(10)} le jeton)`,()=>{S.m+=S.jt*10;S.jt=0;up()});
+const go=mkBtn(isClaw?`Tenter (2 🪙)`:`Tourner (3 🪙)`,()=>{
+if(S.jt<cost){res.textContent='Achète des jetons d’abord.';return}
+S.jt-=cost;busy=1;up();res.textContent=isClaw?'La pince descend…':'La roue tourne…';
+if(isClaw){const win=Math.random()<.35,g=g;let i=0;it=setInterval(()=>{i++;g.textContent=i<8?'🧸':'🎁';if(i%2)tone(200+i*30,.05);if(i>=12){clearInterval(it);const n=win?8:0;S.jt+=n;save();end(n)}},150)}
+else{const segs=[2,0,5,0,10,0,50,0],idx=Math.random()*8|0,n=segs[idx];let i=0;it=setInterval(()=>{i++;g.textContent='🎡';g.style.transform=`rotate(${i*40}deg)`;if(i%3==0)tone(300+i*20,.04);if(i>=16){clearInterval(it);g.style.transform='';S.jt+=n;save();end(n)}},100)}});
+mkBtn('✕ Quitter').onclick=()=>{clearInterval(it);busy=0;J.hidden=true};
+}
 function play(k){const J=$('jeu'),d=J.firstChild;S.jt=S.jt||0;busy=0;J.hidden=false;
 d.innerHTML=`<b>${k?'🎟️ Gratte-gratte':'🎰 Machine à sous'}</b><span></span><div id="${k?'sc':'rl'}">${k?'🎟️':'🍒🍋🔔'}</div><b>Achète des jetons et joue !</b>`;
 const[,head,,res]=d.children,up=()=>head.textContent=`💰 ${eur(S.m)}  🪙 ${S.jt} jetons`,
@@ -327,7 +346,7 @@ else if(moved>6){const u=(cam.top-cam.bottom)/(cv.clientHeight||700)*.707,f=u*1.
 cv.onpointercancel=e=>pts.delete(e.pointerId);
 cv.onpointerup=e=>{pts.delete(e.pointerId);if(moved>6)return;const[i,j]=cell(e);
 if(tool){const[a,b]=origin(i,j);if(ghost&&ghost.o.i==a&&ghost.o.j==b)place();else preview(a,b)}
-else{sel=i>=0&&j>=0&&i<S.N&&j<S.N&&S.o.find(o=>cells(o).includes(j*S.N+i))||null;panel();if(sel&&(sel.k==0||sel.k==2))play(sel.k)}};
+else{sel=i>=0&&j>=0&&i<S.N&&j<S.N&&S.o.find(o=>cells(o).includes(j*S.N+i))||null;panel();if(sel&&[0,1,2,4].includes(sel.k))playMachine(sel.k)}};
 cv.onwheel=e=>{zoom=Math.max(.6,Math.min(4,zoom*(e.deltaY<0?1.1:.9)));view()};
 
 K.forEach((k,i)=>{const b=document.createElement('button');b.innerHTML=`<b>${k.e}</b>${k.n}<br>${eur(k.c)}`;b.onclick=()=>{audio();if(tool&&tool.moving)return msg('Pose ou annule d’abord le déplacement.');clearGhost();sel=null;tool={k:i,r:0,lv:0};panel();msg('Touche une case pour voir, touche encore pour poser.')};$('bar').append(b)});
